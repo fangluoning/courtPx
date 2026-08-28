@@ -125,7 +125,7 @@ def collect_deeplsd() -> list[dict]:
 
 
 def collect_farin() -> list[dict]:
-    path = ROOT / "court_recognition/notebooks/Farin2004_Geometric_Keypoint_Matching_40_6_6.ipynb"
+    path = ROOT / "court_recognition/notebooks/MonoTrack_Adapted_40_6_6.ipynb"
     ns = execute_cells(path, [1, 3, 5, 7, 9, 11, 13, 15])
     rows = []
     for sample_id in ns["SPLITS"]["test"]:
@@ -137,7 +137,7 @@ def collect_farin() -> list[dict]:
         for region in ("doubles", "singles"):
             pred = ns["pred_region"](H, region, shape) if H is not None else None
             gt = ns["gt_region"](gt_lines, region, shape)
-            rows.append(region_row("Farin-2004", sample_id, region, pred, gt))
+            rows.append(region_row("MonoTrack-Adapted", sample_id, region, pred, gt))
     return rows
 
 

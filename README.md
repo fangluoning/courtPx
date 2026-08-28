@@ -13,7 +13,7 @@ court_recognition/
 ├── notebooks/
 │   ├── CourtPX_HRNet_Semantic_Keypoints_40_6_6.ipynb
 │   ├── DeepLSD_Adapted_40_6_6.ipynb
-│   ├── Geometric_Model_Adapted_40_6_6.ipynb
+│   ├── MonoTrack_Adapted_40_6_6.ipynb
 │   └── Kopania_Adapted_40_6_6.ipynb
 ├── baselines/hrnet_keypoint/weights/   # Three CourtPX checkpoints
 └── evaluation/                         # Unified region evaluation
@@ -29,9 +29,10 @@ data/court_semantic_40_6_6/
 ```
 
 The four notebooks are self-contained implementations of CourtPX and the
-three comparison pipelines used in the experiments. The geometric comparison
-is an adapted reimplementation and is not presented as a bit-exact reproduction
-of third-party code.
+three comparison pipelines used in the experiments. `MonoTrack-Adapted`
+implements MonoTrack's colour-based line extraction, Hough-line grouping, and
+standard badminton-court fitting in the common evaluation protocol. It is an
+adapted reimplementation rather than a bit-exact copy of third-party code.
 
 ## Dataset annotations
 
@@ -40,6 +41,11 @@ badminton capture groups, together with the taxonomy, JSON schema, manifests,
 and frozen capture-group-disjoint 40/6/6 split. The annotations contain semantic
 court-line identities, topology, centre lines, and reviewed inner/outer paint
 boundaries.
+
+See the [dataset usage guide](data/court_semantic_40_6_6/dataset_v1/README.md)
+for the JSON fields, coordinate conversion, semantic categories, split
+protocol, and a minimal Python loader. The detailed annotation rules remain in
+the existing [annotation protocol](data/court_semantic_40_6_6/group_review/ANNOTATION_PROTOCOL.md).
 
 Only annotation files are distributed here. Source images and video frames are
 not included because they originate from the underlying third-party dataset and
@@ -53,7 +59,8 @@ data/court_semantic_40_6_6/dataset_v1/release/images/
 ## Annotation tool
 
 The browser-based semantic court annotation tool is located in
-`data/court_semantic_40_6_6/group_review/`. From the repository root, run:
+`data/court_semantic_40_6_6/group_review/`. After preparing the local workspace
+assets described in its annotation protocol, run:
 
 ```bash
 cd data/court_semantic_40_6_6/group_review
