@@ -64,12 +64,14 @@ assets described in its annotation protocol, run:
 
 ```bash
 cd data/court_semantic_40_6_6/group_review
-python annotation_server.py --port 8765
+python annotation_server.py
 ```
 
-Then open `http://127.0.0.1:8765/`. The tool supports semantic line annotation
-and automatic estimation of the two paint-edge contours; all automatically
-proposed contours remain subject to human review.
+The server automatically selects an available local port and prints the exact
+URL to open. A port may still be supplied explicitly with `--port <PORT>` when
+required. The tool supports semantic line annotation and automatic estimation
+of the two paint-edge contours; all automatically proposed contours remain
+subject to human review.
 
 ## Evaluation
 
@@ -95,6 +97,8 @@ Citation information will be added after publication.
 
 ## License
 
-No reuse license has yet been assigned. Please contact the repository owner
-before redistributing or incorporating the code or annotations into another
-project.
+Copyright © 2026 CourtPX Authors. **All rights reserved.** This is proprietary
+research material, not open-source software or open data. Public visibility of
+the repository grants no permission to use, copy, modify, redistribute, train
+on, evaluate on, or create derivative works from its code, annotations, model
+weights, or documentation. See [LICENSE](LICENSE) for the full terms.

@@ -1,0 +1,31 @@
+PROPRIETARY LICENSE — ALL RIGHTS RESERVED
+
+Copyright (c) 2026 CourtPX Authors. All rights reserved.
+
+This repository and all materials contained in it, including but not limited
+to source code, executable notebooks, model architectures, model weights,
+annotations, datasets, schemas, documentation, figures, evaluation results,
+and derivative data (collectively, the "Materials"), are proprietary.
+
+No license or permission is granted, whether expressly, by implication,
+estoppel, or otherwise, to use, reproduce, copy, modify, adapt, translate,
+merge, publish, distribute, transmit, sublicense, sell, commercialize, train
+or evaluate a model on, create derivative works from, or otherwise exploit any
+part of the Materials for any purpose, including research, education,
+commercial use, benchmarking, or dataset development.
+
+Access to or public visibility of this repository does not constitute a grant
+of rights. Any permitted use requires prior written authorization from the
+applicable copyright holder. Permission for one use does not imply permission
+for any other use.
+
+Third-party names, publications, software, data, and other materials referenced
+by this repository remain the property of their respective owners and are
+subject to their own terms. Nothing in this notice grants rights to any such
+third-party material.
+
+THE MATERIALS ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT. TO THE MAXIMUM EXTENT PERMITTED
+BY LAW, THE COPYRIGHT HOLDERS SHALL NOT BE LIABLE FOR ANY CLAIM, DAMAGES, OR
+OTHER LIABILITY ARISING FROM ACCESS TO OR RELIANCE ON THE MATERIALS.

@@ -106,3 +106,9 @@ python data/court_semantic_40_6_6/dataset_v1/tools/validate_dataset.py \
 
 Image checksum validation requires the corresponding files under
 `release/images/`; the JSON annotations remain readable without them.
+
+## License
+
+These annotations are proprietary and covered by the repository-level
+`LICENSE`. Public access does not grant permission to use, copy, modify,
+redistribute, train on, evaluate on, or derive another dataset from them.

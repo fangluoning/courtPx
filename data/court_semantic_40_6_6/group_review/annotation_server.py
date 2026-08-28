@@ -182,10 +182,17 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--host", default="127.0.0.1")
-    parser.add_argument("--port", default=8771, type=int)
+    parser.add_argument(
+        "--port",
+        default=0,
+        type=int,
+        help="TCP port (default: choose an available local port automatically)",
+    )
     args = parser.parse_args()
-    print(f"Annotation tool: http://{args.host}:{args.port}/")
-    ThreadingHTTPServer((args.host, args.port), Handler).serve_forever()
+    server = ThreadingHTTPServer((args.host, args.port), Handler)
+    actual_port = server.server_address[1]
+    print(f"Annotation tool: http://{args.host}:{actual_port}/", flush=True)
+    server.serve_forever()
 
 
 if __name__ == "__main__":
