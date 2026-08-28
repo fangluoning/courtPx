@@ -1,0 +1,24 @@
+{
+  "name": "Badminton Court Topology Dataset",
+  "version": "1.6.0",
+  "annotation_schema": "badminton-court-topology-1.1",
+  "split_policy": {
+    "unit": "capture_group",
+    "status": "frozen",
+    "method": "camera-balanced-clean-test-selection",
+    "seed": 20260821,
+    "ratios": {
+      "train": 0.7692307692307693,
+      "val": 0.11538461538461539,
+      "test": 0.11538461538461539
+    },
+    "authoritative_source": "annotations_only/badminton_court_annotations_v1.6_train_hard_cases_40_6_6.json"
+  },
+  "sample_count": 52,
+  "excluded_workspace_record_count": 0,
+  "split_counts": {
+    "train": 40,
+    "val": 6,
+    "test": 6
+  }
+}

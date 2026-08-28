@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Badminton Court Group Annotation</title>
+<style>
+:root{--bg:#101419;--panel:#192028;--line:#303b47;--text:#eef4fa;--muted:#9fb0c1;--accent:#45a3ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px system-ui,-apple-system,sans-serif;overflow:hidden}
+header{height:54px;display:flex;align-items:center;gap:10px;padding:8px 14px;background:#151b22;border-bottom:1px solid var(--line)}
+button,select,input{background:#222c36;color:var(--text);border:1px solid #3b4856;border-radius:7px;padding:7px 10px}button{cursor:pointer}button:hover{border-color:#6c8195}.primary{background:#1267b4;border-color:#278be2}.danger{color:#ffb7bd}
+#layout{display:grid;grid-template-columns:280px 1fr 310px;height:calc(100vh - 54px)}aside{background:var(--panel);border-right:1px solid var(--line);overflow:auto;padding:12px}#right{border-right:0;border-left:1px solid var(--line)}
+#stage{position:relative;overflow:hidden;background:#080a0d}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.section{border-bottom:1px solid var(--line);padding-bottom:13px;margin-bottom:13px}.section h3{font-size:13px;margin:0 0 9px;color:#c8d6e5;text-transform:uppercase;letter-spacing:.06em}
+#groups{display:grid;gap:5px}.group{padding:7px;border:1px solid transparent;border-radius:6px;color:#bac9d7;cursor:pointer}.group:hover{background:#222c36}.group.active{background:#173853;border-color:#2c82c9;color:#fff}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e2a627;margin-right:7px}.dot.done{background:#41d17d}
+.classButton{display:flex;align-items:center;width:100%;gap:9px;margin:5px 0;text-align:left}.swatch{width:16px;height:4px;border-radius:3px}.classButton.active{outline:2px solid #fff}
+.row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.small{color:var(--muted);font-size:12px;line-height:1.5}.badge{padding:3px 6px;border-radius:5px;background:#27323e;color:#c7d5e3}
+#instances{display:grid;gap:5px}.instance{padding:7px;border:1px solid #364351;border-radius:6px;cursor:pointer}.instance.active{border-color:#fff;background:#27323e}.instance .name{font-weight:650}.instance .meta{font-size:11px;color:var(--muted)}
+input[type=range]{padding:0;width:110px}.key{border:1px solid #586a7c;border-bottom-width:2px;border-radius:4px;padding:1px 5px;font-size:11px;color:#c9d7e4}
+</style>
+</head>
+<body>
+<header>
+  <button id="prev">← Previous Group</button><button id="next">Next Group →</button>
+  <strong id="title">Loading…</strong><span id="status" class="badge"></span><span class="badge" style="background:#124f47;color:#8fffe9">Contour v8 · Constant Width at Intersections</span>
+  <span style="flex:1"></span><label>Mask <input id="maskOpacity" type="range" min="0" max="1" step=".05" value=".10"></label>
+  <button id="fit">Fit View</button><button id="save" class="primary">Save Current Group</button>
+</header>
+<div id="layout">
+<aside><div class="section"><h3>Capture Groups</h3><input id="search" placeholder="Search group ID" style="width:100%;margin-bottom:8px"><div id="groups"></div></div></aside>
+<main id="stage"><canvas id="canvas"></canvas></main>
+<aside id="right">
+  <div class="section"><h3>Camera Position (Required)</h3><select id="cameraPosition" required style="width:100%"><option value="">Select a camera position…</option><option value="front_short_service">Front Short Service Line</option><option value="rear_doubles_long_service">Rear Long Service Line for Doubles</option><option value="left_sideline">Left Side Line</option><option value="right_sideline">Right Side Line</option><option value="baseline">Back Boundary Line</option><option value="centre_line">Centre Line</option></select><p id="cameraHint" class="small" style="margin-bottom:0;color:#ffb7bd">Required before saving; applies to the entire capture group.</p></div>
+  <div class="section"><h3>Six Line Semantics</h3><div id="classes"></div><p class="small">Left/right and near/far are not encoded in the line class. Multiple instances of one class are allowed. The Centre Line is used for topology registration.</p></div>
+  <div class="section"><h3>Annotation Geometry</h3><div class="row"><button data-geom="centerline" class="geom primary">Centreline</button><button data-geom="edge_a" class="geom">Inner Boundary A</button><button data-geom="edge_b" class="geom">Outer Boundary B</button></div><p class="small">A faces the court or rule-region interior; B faces the exterior. AI proposals are reordered automatically.</p></div>
+  <div class="section"><h3>Line Instances</h3><div class="row" style="margin-bottom:8px"><button id="newLine">＋ New Line</button><button id="deleteLine" class="danger">Delete Line</button></div><div class="row" style="margin-bottom:8px"><button id="refineAI">Refine Boundaries from White/Grey Paint</button><button id="acceptAllAI" class="primary">Accept All AI Boundaries</button><button id="acceptAI">Accept Selected Line Only</button><button id="swapCurrent">Swap A/B for Selected Line</button></div><p class="small">Refinement is restricted to the human centreline corridor. Semantic lines may overlap at intersections. A manually swapped A/B order is locked.</p><div id="instances"></div></div>
+  <div class="section"><h3>Edit</h3><div class="row"><button id="undo">Undo Point</button><button id="clearGeom">Clear Current Geometry</button></div><p class="small">Left click: add or drag a control point<br>Mouse wheel: zoom around the pointer<br>Right drag or <span class="key">Space</span>+drag: pan<br><span class="key">Delete</span>: delete the hovered point</p></div>
+  <div class="section"><h3>Review Status</h3><select id="reviewStatus" style="width:100%"><option value="pending">Pending</option><option value="needs_revision">Needs Revision</option><option value="approved">Approved</option></select><textarea id="notes" placeholder="Optional notes" style="width:100%;height:70px;margin-top:8px;background:#222c36;color:white;border:1px solid #3b4856;border-radius:7px;padding:8px"></textarea></div>
+</aside></div>
+<script>
+const CLASSES=[
+ {id:'baseline',name:'Back Boundary Line',color:'#ff4057'},
+ {id:'short_service',name:'Short Service Line',color:'#00d5ff'},
+ {id:'doubles_long_service',name:'Long Service Line for Doubles',color:'#ffd21f'},
+ {id:'singles_sideline',name:'Side Line for Singles',color:'#65f06f'},
+ {id:'doubles_sideline',name:'Side Line for Doubles',color:'#b56cff'},
+ {id:'centre_line',name:'Centre Line',color:'#ff8a24'}];
+const $=s=>document.querySelector(s), canvas=$('#canvas'),ctx=canvas.getContext('2d'),stage=$('#stage');
+let groups=[],index=0,record=null,image=new Image(),mask=new Image(),maskLayer=document.createElement('canvas'),activeClass=CLASSES[0].id,activeGeom='centerline',activeInstance=null;
+let view={scale:1,ox:0,oy:0},drag=null,hoverPoint=null,space=false,dirty=false;
+const cls=id=>CLASSES.find(x=>x.id===id)||CLASSES[0];
+const REVIEW_MIGRATION={orientation_confirmed:'pending',paint_confirmed:'pending',semantic_confirmed:'pending',geometry_validated:'approved'};
+const REVIEW_LABEL={pending:'Pending',needs_revision:'Needs Revision',approved:'Approved'};
+async function api(url,opt){const r=await fetch(url,opt);const j=await r.json();if(!r.ok)throw Error(j.error||r.statusText);return j}
+function ensureSchema(){
+ record.annotation_spec={version:'2.2',classes:CLASSES.map(x=>x.id),coordinate_system:'oriented_px',camera_position_required:true,boundary_convention:{edge_a:'inner_boundary',edge_b:'outer_boundary'}};
+ record.semantic_instances=record.semantic_instances||[];
+ record.semantic_instances.forEach(x=>{x.class_name=cls(x.class_id).name;x.geometry=x.geometry||{};delete x.geometry.junction_patches;if(x.normalized)delete x.normalized.junction_patches;if(x.ai_refinement)delete x.ai_refinement.junction_patches_oriented_px});
+ record.review=record.review||{status:'pending',notes:''};
+ record.review.status=REVIEW_MIGRATION[record.review.status]||record.review.status||'pending';
+}
+function renderCameraPosition(){const value=record?.camera_position||'';$('#cameraPosition').value=value;const missing=!value;$('#cameraPosition').style.borderColor=missing?'#ff5967':'#41d17d';$('#cameraHint').textContent=missing?'Required before saving; applies to the entire capture group.':'Bound to the current capture group.';$('#cameraHint').style.color=missing?'#ffb7bd':'#78e8a6'}
+function requireCameraPosition(){const value=$('#cameraPosition').value;if(!value){$('#cameraPosition').focus();alert('Select a camera position for the current capture group first.');return false}record.camera_position=value;return true}
+async function loadGroup(i){
+ if(dirty&&!confirm('The current group has unsaved changes. Continue?'))return;
+ index=(i+groups.length)%groups.length;const g=groups[index];record=await api('/api/group/'+g.group_id);ensureSchema();dirty=false;activeInstance=null;
+ image=new Image();mask=new Image();await Promise.all([new Promise((ok,no)=>{image.onload=ok;image.onerror=no;image.src=g.image_url+'?v='+Date.now()}),new Promise((ok,no)=>{mask.onload=ok;mask.onerror=no;mask.src=g.mask_url+'?v='+Date.now()})]);
+ maskLayer.width=mask.width;maskLayer.height=mask.height;const mc=maskLayer.getContext('2d');mc.clearRect(0,0,mask.width,mask.height);mc.drawImage(mask,0,0);const md=mc.getImageData(0,0,mask.width,mask.height);for(let i=0;i<md.data.length;i+=4){const a=md.data[i];md.data[i]=255;md.data[i+1]=49;md.data[i+2]=88;md.data[i+3]=a}mc.putImageData(md,0,0);
+ $('#title').textContent=`${String(index+1).padStart(2,'0')} / ${groups.length} · ${g.group_id}`;$('#status').textContent=REVIEW_LABEL[record.review.status]||'Pending';$('#reviewStatus').value=record.review.status||'pending';$('#notes').value=record.review.notes||'';renderCameraPosition();
+ fit();renderGroups();renderInstances();draw();
+}
+function fit(){const r=stage.getBoundingClientRect();view.scale=Math.min(r.width/image.width,r.height/image.height)*.96;view.ox=(r.width-image.width*view.scale)/2;view.oy=(r.height-image.height*view.scale)/2;draw()}
+function resize(){const r=stage.getBoundingClientRect(),d=devicePixelRatio||1;canvas.width=r.width*d;canvas.height=r.height*d;ctx.setTransform(d,0,0,d,0,0);draw()}
+function screenToImage(x,y){return [(x-view.ox)/view.scale,(y-view.oy)/view.scale]}
+function imageToScreen(p){return [view.ox+p[0]*view.scale,view.oy+p[1]*view.scale]}
+function points(inst,geom){inst.geometry=inst.geometry||{centerline:[],edge_a:[],edge_b:[]};inst.geometry[geom]=inst.geometry[geom]||[];return inst.geometry[geom]}
+function drawPolyline(ps,color,width,dashed=false,showPoints=true){if(!ps.length)return;ctx.save();ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=width;ctx.setLineDash(dashed?[7,5]:[]);ctx.beginPath();ps.forEach((p,i)=>{const q=imageToScreen(p);i?ctx.lineTo(...q):ctx.moveTo(...q)});ctx.stroke();ctx.setLineDash([]);if(showPoints)ps.forEach((p,i)=>{const q=imageToScreen(p);ctx.beginPath();ctx.arc(q[0],q[1],i===hoverPoint?.point&&activeInstance===hoverPoint?.inst?6:4,0,Math.PI*2);ctx.fill()});ctx.restore()}
+// A stripe is represented by its two physical paint boundaries.  Do not join
+// their endpoints: under perspective, an artificial cap becomes a triangular
+// spike and adds pixels that do not belong to either observed boundary.
+function drawStripeBoundary(a,b,dashed=false){const w=dashed ? .72 : .9;drawPolyline(a,'#ffffff',w,dashed,false);drawPolyline(b,'#00fff0',w,dashed,false)}
+function draw(){if(!image.complete)return;const r=stage.getBoundingClientRect();ctx.clearRect(0,0,r.width,r.height);ctx.save();ctx.translate(view.ox,view.oy);ctx.scale(view.scale,view.scale);ctx.drawImage(image,0,0);ctx.globalAlpha=Number($('#maskOpacity').value);ctx.drawImage(maskLayer,0,0);ctx.restore();
+ (record?.semantic_instances||[]).forEach(inst=>{const c=cls(inst.class_id).color;drawPolyline(points(inst,'centerline'),c,inst===activeInstance?3:2);const ai=inst.ai_refinement;if(ai?.status==='ai_proposed_pending_review'&&!points(inst,'edge_a').length&&!points(inst,'edge_b').length)drawStripeBoundary(ai.edge_a_oriented_px,ai.edge_b_oriented_px,true);drawStripeBoundary(points(inst,'edge_a'),points(inst,'edge_b'),false)});
+}
+function newLine(){const c=cls(activeClass);const inst={id:crypto.randomUUID(),class_id:c.id,class_name:c.name,status:'unconfirmed',geometry:{centerline:[],edge_a:[],edge_b:[]},normalized:{centerline:[],edge_a:[],edge_b:[]}};record.semantic_instances.push(inst);activeInstance=inst;dirty=true;renderInstances();draw()}
+function renderClasses(){$('#classes').innerHTML='';CLASSES.forEach(c=>{const b=document.createElement('button');b.className='classButton'+(c.id===activeClass?' active':'');b.innerHTML=`<span class="swatch" style="background:${c.color}"></span>${c.name}`;b.onclick=()=>{activeClass=c.id;if(activeInstance){activeInstance.class_id=c.id;activeInstance.class_name=c.name;dirty=true}renderClasses();renderInstances();draw()};$('#classes').append(b)})}
+function renderInstances(){$('#instances').innerHTML='';(record?.semantic_instances||[]).forEach((inst,i)=>{const d=document.createElement('div');d.className='instance'+(inst===activeInstance?' active':'');const c=cls(inst.class_id),ai=inst.ai_refinement,aiText=ai?.confidence!=null?` · AI ${(100*ai.confidence).toFixed(0)}%`:(ai?.status==='failed'?' · AI failed':'');d.innerHTML=`<div class="name"><span class="swatch" style="display:inline-block;background:${c.color};margin-right:7px"></span>${c.name} #${i+1}</div><div class="meta">center ${points(inst,'centerline').length} · edge A ${points(inst,'edge_a').length} · edge B ${points(inst,'edge_b').length}${aiText}</div>`;d.onclick=()=>{activeInstance=inst;activeClass=inst.class_id;renderClasses();renderInstances();draw()};$('#instances').append(d)})}
+function renderGroups(){const q=$('#search').value.toLowerCase();$('#groups').innerHTML='';groups.forEach((g,i)=>{if(q&&!g.group_id.toLowerCase().includes(q)&&!String(i+1).includes(q))return;const d=document.createElement('div');d.className='group'+(i===index?' active':'');d.innerHTML=`<span class="dot ${['approved','geometry_validated'].includes(g.review_status)?'done':''}"></span>${String(i+1).padStart(2,'0')} ${g.group_id.slice(-9)}`;d.onclick=()=>loadGroup(i);$('#groups').append(d)})}
+function nearestPoint(sx,sy){let best=null,bd=11;const insts=activeInstance?[activeInstance]:(record?.semantic_instances||[]),geoms=activeInstance?[activeGeom]:['centerline','edge_a','edge_b'];for(const inst of insts){for(const geom of geoms)points(inst,geom).forEach((p,i)=>{const q=imageToScreen(p),d=Math.hypot(q[0]-sx,q[1]-sy);if(d<bd){bd=d;best={inst,geom,point:i}}})}return best}
+canvas.oncontextmenu=e=>e.preventDefault();canvas.onpointerdown=e=>{const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(e.button===2||space){drag={pan:true,x,y,ox:view.ox,oy:view.oy};canvas.setPointerCapture(e.pointerId);return}const hit=nearestPoint(x,y);if(hit){activeInstance=hit.inst;activeGeom=hit.geom;setGeomButtons();drag={...hit};hoverPoint=hit;canvas.setPointerCapture(e.pointerId);renderInstances();return}if(!activeInstance)newLine();const p=screenToImage(x,y);if(p[0]>=0&&p[0]<image.width&&p[1]>=0&&p[1]<image.height){points(activeInstance,activeGeom).push(p);dirty=true;renderInstances();draw()}};
+canvas.onpointermove=e=>{const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(drag?.pan){view.ox=drag.ox+x-drag.x;view.oy=drag.oy+y-drag.y;draw();return}if(drag?.inst){const p=screenToImage(x,y);points(drag.inst,drag.geom)[drag.point]=p;dirty=true;draw();return}hoverPoint=nearestPoint(x,y);draw()};canvas.onpointerup=e=>{drag=null;try{canvas.releasePointerCapture(e.pointerId)}catch{}};
+canvas.onwheel=e=>{e.preventDefault();const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,p=screenToImage(x,y);const factor=Math.exp(-e.deltaY*.0012);view.scale=Math.max(.15,Math.min(12,view.scale*factor));view.ox=x-p[0]*view.scale;view.oy=y-p[1]*view.scale;draw()};
+function setGeomButtons(){document.querySelectorAll('.geom').forEach(b=>b.classList.toggle('primary',b.dataset.geom===activeGeom))}
+document.querySelectorAll('.geom').forEach(b=>b.onclick=()=>{activeGeom=b.dataset.geom;setGeomButtons()});
+$('#newLine').onclick=newLine;$('#deleteLine').onclick=()=>{if(activeInstance&&confirm('Delete the selected line instance?')){record.semantic_instances=record.semantic_instances.filter(x=>x!==activeInstance);activeInstance=null;dirty=true;renderInstances();draw()}};
+$('#refineAI').onclick=async()=>{if(!requireCameraPosition())return;const b=$('#refineAI');b.disabled=true;b.textContent='Fitting white/grey paint pixels…';try{const j=await api('/api/refine/'+record.group_id,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({camera_position:record.camera_position})});record=j.record;ensureSchema();activeInstance=null;dirty=false;renderCameraPosition();renderInstances();draw();alert(`Generated AI boundary proposals for ${j.refined} line instances.`)}finally{b.disabled=false;b.textContent='Refine Boundaries from White/Grey Paint'}};
+function acceptProposal(inst){const ai=inst?.ai_refinement;if(!ai||ai.status!=='ai_proposed_pending_review'||!ai.edge_a_oriented_px||!ai.edge_b_oriented_px)return false;inst.geometry.edge_a=ai.edge_a_oriented_px.map(p=>[...p]);inst.geometry.edge_b=ai.edge_b_oriented_px.map(p=>[...p]);inst.status='ai_edges_accepted';return true}
+function swapBoundaryOrder(inst){let changed=false;const g=inst.geometry||{};if(g.edge_a?.length&&g.edge_b?.length){[g.edge_a,g.edge_b]=[g.edge_b,g.edge_a];changed=true}const ai=inst.ai_refinement||{};if(ai.edge_a_oriented_px?.length&&ai.edge_b_oriented_px?.length){[ai.edge_a_oriented_px,ai.edge_b_oriented_px]=[ai.edge_b_oriented_px,ai.edge_a_oriented_px];changed=true}if(changed)inst.boundary_roles={edge_a:'court_or_rule_region_interior',edge_b:'court_or_rule_region_exterior',manual_override:true,ordering_method:'human_swap_v1'};return changed}
+$('#acceptAI').onclick=()=>{if(!acceptProposal(activeInstance)){alert('Select a line instance with an AI proposal first.');return}dirty=true;renderInstances();draw()};
+$('#swapCurrent').onclick=()=>{if(!activeInstance){alert('Select a line instance from the list first.');return}if(!swapBoundaryOrder(activeInstance)){alert('The selected line does not have complete A/B boundaries.');return}dirty=true;renderInstances();draw();alert(`Swapped A/B for the selected “${activeInstance.class_name||cls(activeInstance.class_id).name}” instance. Review it, then save the group.`)};
+$('#acceptAllAI').onclick=async()=>{if(!requireCameraPosition())return;const b=$('#acceptAllAI');b.disabled=true;try{let count=0;for(const inst of record.semantic_instances)if(acceptProposal(inst))count++;if(!count){alert('The current group has no AI boundaries to accept.');return}$('#reviewStatus').value='approved';record.review.status='approved';dirty=true;renderInstances();draw();await saveCurrent();alert(`Accepted and saved AI boundaries for ${count} line instances.`)}finally{b.disabled=false}};
+$('#undo').onclick=()=>{if(activeInstance){points(activeInstance,activeGeom).pop();dirty=true;renderInstances();draw()}};$('#clearGeom').onclick=()=>{if(activeInstance&&confirm('Clear the current geometry?')){activeInstance.geometry[activeGeom]=[];dirty=true;renderInstances();draw()}};
+async function saveCurrent(){if(!requireCameraPosition())return null;record.review.status=$('#reviewStatus').value;record.review.notes=$('#notes').value;for(const inst of record.semantic_instances){inst.normalized={};for(const g of ['centerline','edge_a','edge_b'])inst.normalized[g]=points(inst,g).map(p=>[p[0]/(image.width-1),p[1]/(image.height-1)])}const j=await api('/api/group/'+record.group_id,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(record)});dirty=false;groups[index].review_status=j.status;$('#status').textContent=REVIEW_LABEL[j.status]||j.status;renderGroups();renderCameraPosition();return j}
+$('#save').onclick=saveCurrent;
+$('#prev').onclick=()=>loadGroup(index-1);$('#next').onclick=()=>loadGroup(index+1);$('#fit').onclick=fit;$('#maskOpacity').oninput=draw;$('#search').oninput=renderGroups;$('#reviewStatus').onchange=()=>dirty=true;$('#notes').oninput=()=>dirty=true;$('#cameraPosition').onchange=()=>{record.camera_position=$('#cameraPosition').value||null;dirty=true;renderCameraPosition()};
+window.onkeydown=e=>{if(e.code==='Space'){space=true;e.preventDefault()}if(e.key==='Delete'&&hoverPoint){points(hoverPoint.inst,hoverPoint.geom).splice(hoverPoint.point,1);dirty=true;hoverPoint=null;renderInstances();draw()}if((e.ctrlKey||e.metaKey)&&e.key==='s'){e.preventDefault();$('#save').click()}};window.onkeyup=e=>{if(e.code==='Space')space=false};window.onresize=resize;
+async function init(){renderClasses();groups=await api('/api/groups');resize();await loadGroup(0)}init().catch(e=>alert(e.message));
+</script>
+</body></html>

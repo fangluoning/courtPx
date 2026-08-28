@@ -1,0 +1,24 @@
+{
+  "schema_version": "badminton-court-topology-taxonomy-1.1",
+  "terminology_source": {
+    "organization": "Badminton World Federation",
+    "document": "Laws of Badminton, Section 4.1",
+    "url": "https://system.bwfbadminton.com/documents/folder_1_81/Statutes/CHAPTER-4---RULES-OF-THE-GAME/SECTION%204.1-%20Laws%20of%20Badminton.pdf"
+  },
+  "line_categories": [
+    {"id": "baseline", "name_en": "Back Boundary Line"},
+    {"id": "short_service", "name_en": "Short Service Line"},
+    {"id": "doubles_long_service", "name_en": "Long Service Line for Doubles"},
+    {"id": "singles_sideline", "name_en": "Side Line for Singles"},
+    {"id": "doubles_sideline", "name_en": "Side Line for Doubles"},
+    {"id": "centre_line", "name_en": "Centre Line"}
+  ],
+  "camera_positions": [
+    {"id": "front_short_service", "name_en": "Front Short Service Line Position"},
+    {"id": "rear_doubles_long_service", "name_en": "Rear Long Service Line for Doubles Position"},
+    {"id": "left_sideline", "name_en": "Left Side Line Position"},
+    {"id": "right_sideline", "name_en": "Right Side Line Position"},
+    {"id": "baseline", "name_en": "Back Boundary Line Position"},
+    {"id": "centre_line", "name_en": "Centre Line Position"}
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Badminton Court Topology Annotation",
+  "type": "object",
+  "required": ["schema_version", "sample_id", "image", "capture_group", "coordinate_system", "boundary_convention", "line_instances", "quality"],
+  "properties": {
+    "schema_version": {"const": "badminton-court-topology-1.1"},
+    "sample_id": {"type": "string", "pattern": "^bct_[0-9a-f]{12}$"},
+    "image": {
+      "type": "object",
+      "required": ["file_name", "width", "height", "sha256"],
+      "properties": {
+        "file_name": {"type": "string"},
+        "width": {"type": "integer", "minimum": 1},
+        "height": {"type": "integer", "minimum": 1},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      },
+      "additionalProperties": false
+    },
+    "capture_group": {
+      "type": "object",
+      "required": ["id", "camera_position"],
+      "properties": {
+        "id": {"type": "string"},
+        "camera_position": {"enum": ["front_short_service", "rear_doubles_long_service", "left_sideline", "right_sideline", "baseline", "centre_line"]}
+      },
+      "additionalProperties": false
+    },
+    "coordinate_system": {
+      "type": "object",
+      "required": ["name", "origin", "x_direction", "y_direction", "range"],
+      "properties": {
+        "name": {"const": "normalized_xy"},
+        "origin": {"const": "top_left"},
+        "x_direction": {"const": "right"},
+        "y_direction": {"const": "down"},
+        "range": {"const": [0.0, 1.0]}
+      },
+      "additionalProperties": false
+    },
+    "boundary_convention": {
+      "type": "object",
+      "required": ["inner", "outer", "ordering_method", "interior_reference"],
+      "properties": {
+        "inner": {"const": "faces_court_or_rule_region_interior"},
+        "outer": {"const": "faces_court_or_rule_region_exterior"},
+        "ordering_method": {"const": "distance_to_multiline_interior_reference_v1"},
+        "interior_reference": {"$ref": "#/$defs/point"}
+      },
+      "additionalProperties": false
+    },
+    "line_instances": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/lineInstance"}
+    },
+    "quality": {
+      "type": "object",
+      "required": ["review_status", "geometry_authority", "boundary_order"],
+      "properties": {
+        "review_status": {"const": "approved"},
+        "geometry_authority": {"const": "human_accepted"},
+        "boundary_order": {"const": "inner_then_outer"}
+      },
+      "additionalProperties": false
+    }
+  },
+  "$defs": {
+    "point": {
+      "type": "array",
+      "prefixItems": [{"type": "number", "minimum": 0, "maximum": 1}, {"type": "number", "minimum": 0, "maximum": 1}],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "polyline": {"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/point"}},
+    "lineInstance": {
+      "type": "object",
+      "required": ["instance_id", "category_id", "boundary_order_source", "geometry"],
+      "properties": {
+        "instance_id": {"type": "string", "pattern": "^line_[0-9]{3}$"},
+        "category_id": {"enum": ["baseline", "short_service", "doubles_long_service", "singles_sideline", "doubles_sideline", "centre_line"]},
+        "boundary_order_source": {"enum": ["automatic_interior_reference", "human_override"]},
+        "geometry": {
+          "type": "object",
+          "required": ["centerline", "inner_boundary", "outer_boundary"],
+          "properties": {
+            "centerline": {"$ref": "#/$defs/polyline"},
+            "inner_boundary": {"$ref": "#/$defs/polyline"},
+            "outer_boundary": {"$ref": "#/$defs/polyline"}
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

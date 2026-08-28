@@ -1,0 +1,7 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.runtime/
+data/court_semantic_40_6_6/dataset_v1/release/images/
+data/court_semantic_40_6_6/raw_groups/

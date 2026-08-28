@@ -1,1 +1,93 @@
-# courtPx
+# CourtPX
+
+Official research repository for **CourtPX**, a semantic-keypoint-driven
+framework for structured badminton-court recognition. CourtPX predicts nine
+classes of semantic court junctions with a compact multi-resolution network,
+reconstructs semantic court lines using topology-aware geometric reasoning,
+and generates singles/doubles IN/OUT regions.
+
+## Repository contents
+
+```text
+court_recognition/
+├── notebooks/
+│   ├── CourtPX_HRNet_Semantic_Keypoints_40_6_6.ipynb
+│   ├── DeepLSD_Adapted_40_6_6.ipynb
+│   ├── Geometric_Model_Adapted_40_6_6.ipynb
+│   └── Kopania_Adapted_40_6_6.ipynb
+├── baselines/hrnet_keypoint/weights/   # Three CourtPX checkpoints
+└── evaluation/                         # Unified region evaluation
+
+data/court_semantic_40_6_6/
+├── dataset_v1/
+│   ├── annotations_only/               # Frozen 40/6/6 annotation bundle
+│   ├── release/annotations/            # Per-capture semantic annotations
+│   ├── release/schema/                 # Machine-readable schema
+│   ├── release/splits/                 # Group-disjoint split files
+│   └── tools/                          # Export and validation utilities
+└── group_review/                       # Browser-based annotation tool
+```
+
+The four notebooks are self-contained implementations of CourtPX and the
+three comparison pipelines used in the experiments. The geometric comparison
+is an adapted reimplementation and is not presented as a bit-exact reproduction
+of third-party code.
+
+## Dataset annotations
+
+This repository releases the semantic annotations added for 52 real-world
+badminton capture groups, together with the taxonomy, JSON schema, manifests,
+and frozen capture-group-disjoint 40/6/6 split. The annotations contain semantic
+court-line identities, topology, centre lines, and reviewed inner/outer paint
+boundaries.
+
+Only annotation files are distributed here. Source images and video frames are
+not included because they originate from the underlying third-party dataset and
+remain subject to its redistribution terms. To rerun the notebooks, place the
+corresponding released images in:
+
+```text
+data/court_semantic_40_6_6/dataset_v1/release/images/
+```
+
+## Annotation tool
+
+The browser-based semantic court annotation tool is located in
+`data/court_semantic_40_6_6/group_review/`. From the repository root, run:
+
+```bash
+cd data/court_semantic_40_6_6/group_review
+python annotation_server.py --port 8765
+```
+
+Then open `http://127.0.0.1:8765/`. The tool supports semantic line annotation
+and automatic estimation of the two paint-edge contours; all automatically
+proposed contours remain subject to human review.
+
+## Evaluation
+
+Unified pixel-level evaluation can be reproduced with:
+
+```bash
+python court_recognition/evaluation/unified_region_metrics.py
+```
+
+The released summary tables are stored under
+`court_recognition/evaluation/results/`.
+
+## Environment
+
+The notebooks were developed with Python 3, Jupyter, PyTorch, torchvision,
+OpenCV, NumPy, pandas, SciPy, scikit-image, and Matplotlib. DeepLSD-specific
+dependencies and the official pretrained checkpoint are obtained by its
+notebook when required.
+
+## Citation
+
+Citation information will be added after publication.
+
+## License
+
+No reuse license has yet been assigned. Please contact the repository owner
+before redistributing or incorporating the code or annotations into another
+project.
